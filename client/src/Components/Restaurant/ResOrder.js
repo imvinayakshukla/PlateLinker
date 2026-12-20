@@ -1,55 +1,42 @@
 import React, { useState, useContext, useEffect } from 'react';
 import orderContext from "../context/Order/orderContext";
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import ResOrderCard from './ResOrderCard';
 
-// Inclusive day-range filter over orders keyed by their `date` field.
-// Orders without a usable date are always kept.
+// Date inputs represent local calendar days, just like the dates shown on the cards.
 export function filterOrdersByDateRange(orders, start, end) {
   if (!Array.isArray(orders)) return [];
   if (!start && !end) return orders;
 
-  return orders.filter((ord) => {
-    if (!ord || !ord.date) return true;
-    const d = new Date(ord.date);
-    if (isNaN(d.getTime())) return true; // keep undated/unparseable orders visible
-
-    if (start) {
-      const s = new Date(start);
-      s.setHours(0, 0, 0, 0);
-      if (d < s) return false;
-    }
-    if (end) {
-      const e = new Date(end);
-      e.setHours(23, 59, 59, 999);
-      if (d > e) return false;
-    }
-    return true;
+  const first = start ? Date.parse(start + 'T00:00:00') : -Infinity;
+  const last = end ? Date.parse(end + 'T23:59:59.999') : Infinity;
+  return orders.filter((order) => {
+    const timestamp = Date.parse(order?.date);
+    return timestamp >= first && timestamp <= last;
   });
 }
 
 export default function ResOrder() {
-    const location = useLocation();
     const navigate=useNavigate()
     const context = useContext(orderContext);
-    
-    const { order, getOrderByres,getOrder } = context;
+
+    const { order, getOrderByres } = context;
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
-  
+
     useEffect(() => {
-      
+
       const email = localStorage.getItem('email');
       if ( localStorage.getItem('restroAuthToken')) {
         getOrderByres(email);
       } else {
-        
+
         navigate('/login');
       }
     }, [])
-  
+
     const filteredOrders = filterOrdersByDateRange(order, startDate, endDate);
-  
+
     return (
         <>
           <h1 className='text-4xl font-bold text-center mt-20 ' >Received Orders</h1>
@@ -86,17 +73,15 @@ export default function ResOrder() {
             )}
           </div>
           <h2 className="text-2xl font-bold text-center mt-10">Donation History</h2>
-         {Array.isArray(filteredOrders) && filteredOrders.length > 0 ? (
-          filteredOrders.map((ord) => {
-            return (
-                <ResOrderCard key={ord._id} order_detail={ord} />
-          
-            );
-          })
-        ) : ( 
-          <p>No donation history available</p>
-        )}
+          {startDate && endDate && startDate > endDate ? (
+            <p role="alert">End date must be on or after start date.</p>
+          ) : filteredOrders.length ? (
+            filteredOrders.map((ord) => (
+              <ResOrderCard key={ord._id} order_detail={ord} />
+            ))
+          ) : (
+            <p>No donation history available</p>
+          )}
         </>
-        
     );
 }
