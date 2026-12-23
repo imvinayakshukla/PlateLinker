@@ -29,6 +29,15 @@ const VideoComponent = () => {
 
 const Home = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const updateVisibility = () => setShowBackToTop(window.scrollY > 300);
+
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    return () => window.removeEventListener('scroll', updateVisibility);
+  }, []);
 
   const toggleChat = () => {
     setIsChatOpen((prev) => !prev);
@@ -108,6 +117,17 @@ const Home = () => {
         <i className="fa-brands fa-facebook text-3xl mr-4 cursor-pointer text-green-400"></i>
         <i className="fa-brands fa-x-twitter text-3xl cursor-pointer text-green-400"></i>
       </div>
+
+      {showBackToTop && (
+        <button
+          type="button"
+          className="fixed bottom-6 left-6 z-40 rounded-full bg-green-600 px-4 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-green-700 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-green-800"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to top"
+        >
+          Back to top
+        </button>
+      )}
     </>
   );
 };
