@@ -7,6 +7,7 @@ export default function Signin(props) {
     let [isOpen, setIsOpen] = useState(true)
     let [SignUpOpen, setSignUpOpen] = useState(false)
     const [Userinfo, setUserinfo] = useState({ email: "", password: "" });
+    const [showPassword, setShowPassword] = useState(false);
 
     function closeModal() {
         setIsOpen(false)
@@ -110,7 +111,18 @@ export default function Signin(props) {
                                                             </div>
                                                         </div>
                                                         <div className="mt-2">
-                                                            <input id="password" name="password" type="password" value={Userinfo.password} onChange={onchange} autoComplete="current-password" required className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" />
+                                                            <div className="relative">
+                                                                <input id="password" name="password" type={showPassword ? "text" : "password"} value={Userinfo.password} onChange={onchange} autoComplete="current-password" required className="block w-full rounded-md border-0 py-1.5 pr-20 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" />
+                                                                <button
+                                                                    type="button"
+                                                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                                                    aria-pressed={showPassword}
+                                                                    onClick={() => setShowPassword((visible) => !visible)}
+                                                                    className="absolute inset-y-0 right-0 rounded-r-md px-3 text-sm font-medium text-indigo-600 hover:text-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                                                                >
+                                                                    {showPassword ? "Hide" : "Show"}
+                                                                </button>
+                                                            </div>
                                                         </div>
                                                     </div>
 
